@@ -7,7 +7,8 @@ const rl = readline.createInterface({
 
 let personagem = {
     nome: "Rei Mago",
-    xp: 0
+    xp: 0,
+    historico: []
 };
 
 function ganharXp(xpAtual, quantidade) {
@@ -26,6 +27,8 @@ function escolherAcao(opcao) {
             return 15;
         case 3:
             return 50;
+        case 4:
+            return 0;
         default:
             return 0;
     }
@@ -43,23 +46,56 @@ function nomeDaAcao(opcao) {
             return "Ação inválida";
     }
 }
+function mostrarMenu() {
+    console.log("Escolha uma ação:");
+    console.log("1. Estudar programação (+10 XP)");
+    console.log("2. Praticar código (+15 XP)");
+    console.log("3. Concluir projeto (+50 XP)");
+    console.log("4. Ver histórico");
+    console.log("5. Sair");
+}
+function mostrarHistorico() {
+    console.log("\n--- Histórico ---");
+    personagem.historico.forEach((registro, indice) => {
+        console.log(
+            (indice + 1) + ". " + registro.acao + " = +" + registro.xp + "XP"
+        );
+    });
+}
+        
+function executarAcao() {
+    mostrarMenu();
 
-console.log("1 - Estudar programação (+10 XP)");
-console.log("2 - Praticar código (+15 XP)");
-console.log("3 - Concluir projeto (+50 XP)");
-
-rl.question("Escolha uma ação (1-3): ", (resposta) => {
+rl.question("Escolha uma ação (1-5): ", (resposta) => {
     let opcao = Number(resposta);
+    if (opcao === 4) {
+        mostrarHistorico();
+        executarAcao();
+        return;
+        
+    } else if (opcao === 5) {
+        console.log("Até a próxima, Rei Mago!");
+        rl.close();
+        return;
+    }
     let quantidade = escolherAcao(opcao);
     let acao = nomeDaAcao(opcao);
 
     personagem.xp = ganharXp(personagem.xp, quantidade);
+    personagem.historico.push({
+        acao: acao,
+        xp: quantidade
+    });
 
     let nivelAtual = calcularNivel(personagem.xp);
 
     console.log("Ação: " + acao);
     console.log("Novo XP: " + personagem.xp);
     console.log("Nivel atual: " + nivelAtual);
+   
 
-    rl.close();
+    executarAcao();
 });
+}
+
+executarAcao();
