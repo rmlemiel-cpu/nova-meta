@@ -16,7 +16,7 @@ function ganharXp(xpAtual, quantidade) {
 }
 
 function calcularNivel(xp) {
-    return Math.floor(xp / 100);
+    return Math.floor(xp / 100) + 1;
 }
 
 function escolherAcao(opcao) {
@@ -80,6 +80,7 @@ rl.question("Escolha uma ação (1-5): ", (resposta) => {
     }
     let quantidade = escolherAcao(opcao);
     let acao = nomeDaAcao(opcao);
+    let nivelAnterior = calcularNivel(personagem.xp);
 
     personagem.xp = ganharXp(personagem.xp, quantidade);
     personagem.historico.push({
@@ -88,6 +89,11 @@ rl.question("Escolha uma ação (1-5): ", (resposta) => {
     });
 
     let nivelAtual = calcularNivel(personagem.xp);
+
+    if (nivelAtual > nivelAnterior) {
+        console.log("LEVEL UP!");
+        console.log("O Rei Mago alcançou o nível " + nivelAtual + "!");
+    }
 
     console.log("Ação: " + acao);
     console.log("Novo XP: " + personagem.xp);
