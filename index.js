@@ -69,7 +69,8 @@ function mostrarMenu() {
     console.log("3. Concluir projeto (+50 XP)");
     console.log("4. Ver histórico");
     console.log("5. Ver atributos");
-    console.log("6. Sair");
+    console.log("6. Ver status");
+    console.log("7. Sair");
 }
 function mostrarHistorico() {
     console.log("\n--- Histórico ---");
@@ -86,6 +87,20 @@ function mostrarAtributos() {
     console.log("Força: " + personagem.forca);
     console.log("Disciplina: " + personagem.disciplina);
 }
+function mostrarStatus (){
+    console.log("\n========================");
+    console.log("        REI MAGO       ");
+    console.log("========================");
+    console.log("Nível: "+ calcularNivel(personagem.xp));
+    console.log("XP: " + personagem.xp);
+    console.log("Inteligência: " + personagem.inteligencia);
+    console.log("Força: "+ personagem.forca);
+    console.log("Disciplina: " + personagem.disciplina);
+    console.log("========================");
+}
+
+
+
 function executarAcao() {
     mostrarMenu();
 
@@ -100,8 +115,14 @@ rl.question("Escolha uma ação (1-5): ", (resposta) => {
         mostrarAtributos();
         executarAcao();
         return
+
+    }  else if (opcao ===6) {
+        mostrarStatus();
+        executarAcao();
+        return;
+
        
-    } else if (opcao === 6) {
+    } else if (opcao === 7) {
         console.log("Até a próxima, Rei Mago!");
         rl.close();
         return;
