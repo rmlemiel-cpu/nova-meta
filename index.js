@@ -22,6 +22,16 @@ function ganharXp(xpAtual, quantidade) {
 function calcularNivel(xp) {
     return Math.floor(xp / 100) + 1;
 }
+function xpDoNivel(xp) {
+    return xp % 100;
+
+}
+function barraDeXp(xp) {
+    let preenchido = Math.floor(xp / 10);
+    let vazio = 10 - preenchido;
+
+    return "█".repeat(preenchido) + "░".repeat(vazio);
+}
 
 function escolherAcao(opcao) {
     switch (opcao) {
@@ -87,12 +97,13 @@ function mostrarAtributos() {
     console.log("Força: " + personagem.forca);
     console.log("Disciplina: " + personagem.disciplina);
 }
-function mostrarStatus (){
+function mostrarStatus () {
     console.log("\n========================");
     console.log("        REI MAGO       ");
     console.log("========================");
     console.log("Nível: "+ calcularNivel(personagem.xp));
-    console.log("XP: " + personagem.xp);
+    console.log("XP: " + xpDoNivel(personagem.xp) + " / 100");
+    console.log("XP [" + barraDeXp(xpDoNivel(personagem.xp)) + "]");
     console.log("Inteligência: " + personagem.inteligencia);
     console.log("Força: "+ personagem.forca);
     console.log("Disciplina: " + personagem.disciplina);
