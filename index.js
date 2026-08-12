@@ -8,7 +8,11 @@ const rl = readline.createInterface({
 let personagem = {
     nome: "Rei Mago",
     xp: 0,
+    inteligencia: 0,
+    forca: 0,
+    disciplina: 0,
     historico: []
+    
 };
 
 function ganharXp(xpAtual, quantidade) {
@@ -22,16 +26,28 @@ function calcularNivel(xp) {
 function escolherAcao(opcao) {
     switch (opcao) {
         case 1:
-            return 10;
+            return {
+                xp: 10,
+                atributo: "inteligencia"
+            };
         case 2:
-            return 15;
+            return {
+                xp: 15,
+                atributo: "disciplina"
+            };
         case 3:
-            return 50;
+            return {
+                xp: 50,
+                atributo: "forca"
+            };
         case 4:
             return 0;
         default:
-            return 0;
-    }
+            return {
+                xp: 0,
+                atributo: null
+    };
+}
 }
 
 function nomeDaAcao(opcao) {
@@ -52,7 +68,8 @@ function mostrarMenu() {
     console.log("2. Praticar código (+15 XP)");
     console.log("3. Concluir projeto (+50 XP)");
     console.log("4. Ver histórico");
-    console.log("5. Sair");
+    console.log("5. Ver atributos");
+    console.log("6. Sair");
 }
 function mostrarHistorico() {
     console.log("\n--- Histórico ---");
@@ -62,7 +79,13 @@ function mostrarHistorico() {
         );
     });
 }
-        
+  
+function mostrarAtributos() {
+    console.log("\n--- Atributos ---");
+    console.log("Inteligência: " +personagem.inteligencia);
+    console.log("Força: " + personagem.forca);
+    console.log("Disciplina: " + personagem.disciplina);
+}
 function executarAcao() {
     mostrarMenu();
 
@@ -72,20 +95,26 @@ rl.question("Escolha uma ação (1-5): ", (resposta) => {
         mostrarHistorico();
         executarAcao();
         return;
-        
-    } else if (opcao === 5) {
+
+    }  else if (opcao ===5) {
+        mostrarAtributos();
+        executarAcao();
+        return
+       
+    } else if (opcao === 6) {
         console.log("Até a próxima, Rei Mago!");
         rl.close();
         return;
     }
-    let quantidade = escolherAcao(opcao);
+    let resultado = escolherAcao(opcao);
     let acao = nomeDaAcao(opcao);
     let nivelAnterior = calcularNivel(personagem.xp);
 
-    personagem.xp = ganharXp(personagem.xp, quantidade);
+    personagem.xp = ganharXp(personagem.xp, resultado.xp);
+    personagem[resultado.atributo]++;
     personagem.historico.push({
         acao: acao,
-        xp: quantidade
+        xp: resultado.xp
     });
 
     let nivelAtual = calcularNivel(personagem.xp);
