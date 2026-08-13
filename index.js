@@ -5,6 +5,34 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
+// ======================
+//         AÇÕES
+// ======================
+const acoes = [
+    {
+        nome: "Estudar programação",
+        xp: 10,
+        atributo: "inteligencia"
+    },
+    {
+        nome: "Praticar código",
+        xp: 15,
+        atributo: "disciplina"
+    },
+    
+];
+
+const OPCOES = {
+    HISTORICO: 3,
+    ATRIBUTOS: 4,
+    STATUS: 5,
+    MISSOES: 6,
+    CONCLUIR_MISSAO: 7,
+    SAIR: 8
+};
+// ========================
+//   DADOS DO PERSONAGEM
+// ========================
 let personagem = {
     nome: "Rei Mago",
     xp: 0,
@@ -17,18 +45,27 @@ let personagem = {
             nome: "Estudar programação",
             xp: 10,
             atributo: "inteligencia",
+            progresso: 0,
+            meta: 3,
+            acaoRelacionada: "Estudar programação",
             concluida: false
         },
         {
             nome: "Praticar código",
             xp: 15,
             atributo: "disciplina",
+            progresso: 0,
+            meta: 5,
+            acaoRelacionada: "Praticar código",
             concluida: false
         },
         {
             nome: "Concluir projeto",
             xp: 50,
             atributo: "forca",
+            progresso: 0,
+            meta: 1,
+            acaoRelacionada: null,
             concluida: false
         },
         
@@ -36,74 +73,97 @@ let personagem = {
     
 }
 
+// ===========================
+//    SISTEMA DE XP E NÍVEL
+// ===========================
 function ganharXp(xpAtual, quantidade) {
     return xpAtual + quantidade;
+}
+
+// ===========================
+//   SISTEMA DE RECOMPENSAS
+// ===========================
+function aplicarRecompensa(xp, atributo) {
+    adicionarXp(xp);
+    aumentarAtributo(atributo);
+
+    return {
+        xp: xp,
+        atributo: atributo
+
+    };
+}
+
+function aumentarAtributo(atributo){
+    if (personagem[atributo] !== undefined) {
+        personagem[atributo]++;
+    }
+}
+
+function adicionarXp(quantidade) {
+    personagem.xp = ganharXp(personagem.xp, quantidade);
+}
+
+// ===================
+//     UTILITÁRIOS
+// ===================
+function nomeDoAtributo(atributo){
+    const nomes = {
+        inteligencia: "Inteligência",
+        disciplina: "Disciplina",
+        forca: "Força"
+    };
+
+    return nomes[atributo] || atributo;
 }
 
 function calcularNivel(xp) {
     return Math.floor(xp / 100) + 1;
 }
-function xpDoNivel(xp) {
-    return xp % 100;
 
+function xpParaProximoNivel(nivel) {
+    return  100;
 }
-function barraDeXp(xp) {
-    let preenchido = Math.floor(xp / 10);
+
+function xpNoNivelAtual(xp) {
+    let nivel = calcularNivel(xp);
+    let xpDoNivelAnterior = (nivel - 1) * 100;
+    
+    return xp - xpDoNivelAnterior;
+}
+
+function barraDeXp(xpAtual, xpProximoNivel) {
+    let preenchido = Math.floor(
+        (xpAtual / xpProximoNivel) * 10
+    );
     let vazio = 10 - preenchido;
 
     return "█".repeat(preenchido) + "░".repeat(vazio);
 }
-
+ 
+// =========================
+//     SISTEMA DE AÇÕES
+// =========================
 function escolherAcao(opcao) {
-    switch (opcao) {
-        case 1:
-            return {
-                xp: 10,
-                atributo: "inteligencia"
-            };
-        case 2:
-            return {
-                xp: 15,
-                atributo: "disciplina"
-            };
-        case 3:
-            return {
-                xp: 50,
-                atributo: "forca"
-            };
-        case 4:
-            return 0;
-        default:
-            return {
-                xp: 0,
-                atributo: null
-    };
-}
+    return acoes[opcao - 1] || null
 }
 
-function nomeDaAcao(opcao) {
-    switch (opcao) {
-        case 1:
-            return "Estudar programação";
-        case 2:
-            return "Praticar código";
-        case 3:
-            return "Concluir projeto";
-        default:
-            return "Ação inválida";
-    }
-}
+// ========================
+//        INTERFACE
+// ========================
 function mostrarMenu() {
     console.log("Escolha uma ação:");
-    console.log("1. Estudar programação (+10 XP)");
-    console.log("2. Praticar código (+15 XP)");
-    console.log("3. Concluir projeto (+50 XP)");
-    console.log("4. Ver histórico");
-    console.log("5. Ver atributos");
-    console.log("6. Ver status");
-    console.log("7. Ver missões");
-    console.log("8. Concluir missão");
-    console.log("9. Sair");
+    acoes.forEach((acao, indice) => {
+        console.log(
+            (indice + 1) + ". " + acao.nome + " (+" + acao.xp + " XP)"
+        );
+    });
+    console.log("3. Ver histórico");
+    console.log("4. Ver atributos");
+    console.log("5. Ver status");
+    console.log("6. Ver missões");
+    console.log("7. Concluir missão");
+    console.log("8. Sair");
     
 }
 function mostrarHistorico() {
@@ -117,14 +177,24 @@ function mostrarHistorico() {
 function mostrarMissoes() {
     console.log("\n---Missões---");
     personagem.missoes.forEach((missao, indice) => {
-        let status = missao.concluida ? "✓" : " ";
+        let status = missao.concluida
+        ? "✓"
+        : missao.progresso >= missao.meta
+         ? "!"
+         : " ";
+
 
         console.log(
-            (indice +1) + ". [" +status + "] " + 
-            missao.nome + " (+" + missao.xp + " XP)"
+            (indice + 1) + ". [" + status + "] " + 
+            missao.nome +
+            " ("+ missao.progresso + "/" + missao.meta + ")" +
+            " (+" + missao.xp + "XP)"
         );
     });
 }  
+// =========================
+//    SISTEMA DE MISSÕES
+// =========================
 function concluirMissao(){
     rl.question("Qual missão deseja concluir? ", (resposta) => {
        let indice = Number(resposta) - 1;
@@ -142,12 +212,21 @@ function concluirMissao(){
         return;
        }
 
-       personagem.xp = ganharXp(personagem.xp, missao.xp);
-       personagem[missao.atributo]++;
+       if (missao.progresso < missao.meta) {
+        console.log(
+            "Essa missão ainda não foi concluída." +
+            "Progresso: " + missao.progresso + "/" + missao.meta 
+        );
+        executarAcao();
+        return;
+       }
+
+       let recompensa = aplicarRecompensa(missao.xp, missao.atributo);
        missao.concluida = true;
 
        console.log("🎉 Missão concluída!");
-       console.log("⭐ Você ganhou +" + missao.xp + " XP!");
+       console.log("⭐ Você ganhou +" + recompensa.xp + " XP!");
+       console.log("📈 Atributo aumentado: " + nomeDoAtributo(recompensa.atributo));
        console.log("XP atual: " + personagem.xp);
 
        executarAcao();
@@ -167,8 +246,12 @@ function mostrarStatus () {
     console.log("        REI MAGO       ");
     console.log("========================");
     console.log("Nível: "+ calcularNivel(personagem.xp));
-    console.log("XP: " + xpDoNivel(personagem.xp) + " / 100");
-    console.log("XP [" + barraDeXp(xpDoNivel(personagem.xp)) + "]");
+
+    let xpAtual = xpNoNivelAtual(personagem.xp);
+    let xpProximoNivel = xpParaProximoNivel();
+    console.log("XP: " + xpAtual + " / " + xpProximoNivel);
+    console.log("XP [" + barraDeXp(xpAtual, xpProximoNivel) + "]");
+
     console.log("Inteligência: " + personagem.inteligencia);
     console.log("Força: "+ personagem.forca);
     console.log("Disciplina: " + personagem.disciplina);
@@ -180,47 +263,70 @@ function mostrarStatus () {
 function executarAcao() {
     mostrarMenu();
 
-rl.question("Escolha uma ação (1-5): ", (resposta) => {
+rl.question("Escolha uma ação (1-8): ", (resposta) => {
     let opcao = Number(resposta);
-    if (opcao === 4) {
+
+    if (opcao < 1|| opcao > OPCOES.SAIR) {
+        console.log("Opção inválida. Escolha um número de 1 a 8. ");
+        executarAcao();
+        return;
+    }
+    if (opcao === OPCOES.HISTORICO) {
         mostrarHistorico();
         executarAcao();
         return;
 
-    }  else if (opcao ===5) {
+    }  else if (opcao === OPCOES.ATRIBUTOS) {
         mostrarAtributos();
         executarAcao();
         return
 
-    }  else if (opcao ===6) {
+    }  else if (opcao === OPCOES.STATUS) {
         mostrarStatus();
         executarAcao();
         return;
 
-    }  else if (opcao ===7) {
+    }  else if (opcao === OPCOES.MISSOES) {
         mostrarMissoes();
         executarAcao();
         return;
 
-    }  else if (opcao ===8) {
+    }  else if (opcao === OPCOES.CONCLUIR_MISSAO) {
         concluirMissao();
         return;
 
-    }  else if (opcao ===9) {
+    }  else if (opcao === OPCOES.SAIR) {
         console.log("Até a próxima, Rei Mago!");
         rl.close();
         return;
     }
     let resultado = escolherAcao(opcao);
-    let acao = nomeDaAcao(opcao);
+    if (!resultado){
+        executarAcao();
+        return;
+    
+    }
+    let acao = resultado.nome;
     let nivelAnterior = calcularNivel(personagem.xp);
 
-    personagem.xp = ganharXp(personagem.xp, resultado.xp);
-    personagem[resultado.atributo]++;
+    aplicarRecompensa(resultado.xp, resultado.atributo);
     personagem.historico.push({
         acao: acao,
         xp: resultado.xp
     });
+
+
+    let missao = personagem.missoes.find(
+        missao => missao.acaoRelacionada === resultado.nome
+    );
+
+    if (missao && !missao.concluida) {
+        missao.progresso++;
+    }
+        if (missao.progresso > missao.meta) {
+            missao.progresso = missao.meta;
+        }
+    
 
     let nivelAtual = calcularNivel(personagem.xp);
 
