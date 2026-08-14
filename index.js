@@ -19,16 +19,19 @@ const acoes = [
         xp: 15,
         atributo: "disciplina"
     },
-    
+    {
+        nome: "Concluir projeto",
+        evento: "projeto_concluido"
+    }
 ];
 
 const OPCOES = {
-    HISTORICO: 3,
-    ATRIBUTOS: 4,
-    STATUS: 5,
-    MISSOES: 6,
-    CONCLUIR_MISSAO: 7,
-    SAIR: 8
+    HISTORICO: 4,
+    ATRIBUTOS: 5,
+    STATUS: 6,
+    MISSOES: 7,
+    CONCLUIR_MISSAO: 8,
+    SAIR: 9
 };
 // ========================
 //   DADOS DO PERSONAGEM
@@ -47,7 +50,10 @@ let personagem = {
             atributo: "inteligencia",
             progresso: 0,
             meta: 3,
-            acaoRelacionada: "Estudar programação",
+            gatilho: {
+                tipo: "acao",
+                nome: "Estudar programação"
+            },
             concluida: false
         },
         {
@@ -56,7 +62,10 @@ let personagem = {
             atributo: "disciplina",
             progresso: 0,
             meta: 5,
-            acaoRelacionada: "Praticar código",
+            gatilho: {
+                tipo: "acao",
+                nome: "Praticar código"
+            },
             concluida: false
         },
         {
@@ -65,7 +74,10 @@ let personagem = {
             atributo: "forca",
             progresso: 0,
             meta: 1,
-            acaoRelacionada: null,
+            gatilho: {
+                tipo: "evento",
+                nome: "projeto_concluido"
+            },
             concluida: false
         },
         
@@ -154,26 +166,40 @@ function escolherAcao(opcao) {
 function mostrarMenu() {
     console.log("Escolha uma ação:");
     acoes.forEach((acao, indice) => {
-        console.log(
-            (indice + 1) + ". " + acao.nome + " (+" + acao.xp + " XP)"
-        );
+    if (acao.xp) {
+       console.log(
+                (indice + 1) + ". " + acao.nome + " (+" + acao.xp + " XP)"
+    );
+    } else {
+       console.log(
+                (indice + 1) + ". " + acao.nome);
+    };
     });
-    console.log("3. Ver histórico");
-    console.log("4. Ver atributos");
-    console.log("5. Ver status");
-    console.log("6. Ver missões");
-    console.log("7. Concluir missão");
-    console.log("8. Sair");
+    console.log("4. Ver histórico");
+    console.log("5. Ver atributos");
+    console.log("6. Ver status");
+    console.log("7. Ver missões");
+    console.log("8. Concluir missão");
+    console.log("9. Sair");
     
 }
 function mostrarHistorico() {
     console.log("\n--- Histórico ---");
     personagem.historico.forEach((registro, indice) => {
-        console.log(
-            (indice + 1) + ". " + registro.acao + " = +" + registro.xp + "XP"
+        if (registro.evento){
+            console.log(
+                (indice + 1) + ". " + registro.acao + " - Projeto concluído"
         );
-    });
+        } else {
+             console.log(
+                    (indice + 1) + ". " + registro.acao + " = +" + registro.xp + " XP"
+        );
+    }
+});
 }
+
+
+
 function mostrarMissoes() {
     console.log("\n---Missões---");
     personagem.missoes.forEach((missao, indice) => {
@@ -195,6 +221,24 @@ function mostrarMissoes() {
 // =========================
 //    SISTEMA DE MISSÕES
 // =========================
+
+function registrarEvento(nomeEvento) {
+    atualizarMissoes("evento", nomeEvento);
+}
+
+function atualizarMissoes(tipo, nome){
+       personagem.missoes.forEach((missao) => {
+       if (
+        missao.gatilho.tipo === tipo &&
+        missao.gatilho.nome === nome &&
+        missao.progresso < missao.meta &&
+        !missao.concluida   
+    ) {
+          missao.progresso++;
+        }
+});
+}
+
 function concluirMissao(){
     rl.question("Qual missão deseja concluir? ", (resposta) => {
        let indice = Number(resposta) - 1;
@@ -263,11 +307,11 @@ function mostrarStatus () {
 function executarAcao() {
     mostrarMenu();
 
-rl.question("Escolha uma ação (1-8): ", (resposta) => {
+rl.question("Escolha uma ação (1-9): ", (resposta) => {
     let opcao = Number(resposta);
 
     if (opcao < 1|| opcao > OPCOES.SAIR) {
-        console.log("Opção inválida. Escolha um número de 1 a 8. ");
+        console.log("Opção inválida. Escolha um número de 1 a 9. ");
         executarAcao();
         return;
     }
@@ -304,7 +348,16 @@ rl.question("Escolha uma ação (1-8): ", (resposta) => {
     if (!resultado){
         executarAcao();
         return;
-    
+    }
+    if (resultado.evento) {
+        registrarEvento(resultado.evento);
+        console.log("Parabéns! Você concluiu seu projeto.");
+        personagem.historico.push({
+            acao: resultado.nome,
+            evento: resultado.evento
+        });
+        executarAcao();
+        return;
     }
     let acao = resultado.nome;
     let nivelAnterior = calcularNivel(personagem.xp);
@@ -314,19 +367,7 @@ rl.question("Escolha uma ação (1-8): ", (resposta) => {
         acao: acao,
         xp: resultado.xp
     });
-
-
-    let missao = personagem.missoes.find(
-        missao => missao.acaoRelacionada === resultado.nome
-    );
-
-    if (missao && !missao.concluida) {
-        missao.progresso++;
-    }
-        if (missao.progresso > missao.meta) {
-            missao.progresso = missao.meta;
-        }
-    
+    atualizarMissoes("acao", resultado.nome);
 
     let nivelAtual = calcularNivel(personagem.xp);
 
