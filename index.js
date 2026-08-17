@@ -53,6 +53,7 @@ let personagem = {
     inteligencia: 0,
     forca: 0,
     disciplina: 0,
+    streak: 0,
     historico: [],
     missoes: [
         {
@@ -115,6 +116,14 @@ function aplicarRecompensa(xp, atributo) {
         atributo: atributo
 
     };
+}
+
+function calcularBonusStreak() {
+    return personagem.streak;
+}
+
+function aumentarStreak() {
+    personagem.streak++;
 }
 
 function aumentarAtributo(atributo){
@@ -329,6 +338,7 @@ function mostrarStatus () {
     let tituloAtual = calcularTitulo(nivelAtual);
     console.log("Nível: " + nivelAtual);
     console.log("Título: " + tituloAtual);
+    console.log("Streak: " + personagem.streak + "🔥")
 
     let xpAtual = xpNoNivelAtual(personagem.xp);
     let xpProximoNivel = xpParaProximoNivel();
@@ -401,10 +411,18 @@ rl.question("Escolha uma ação (1-9): ", (resposta) => {
     let acao = resultado.nome;
     let nivelAnterior = calcularNivel(personagem.xp);
 
-    aplicarRecompensa(resultado.xp, resultado.atributo);
+    aumentarStreak();
+
+    let bonusStreak = calcularBonusStreak();
+    let xpTotal = resultado.xp + bonusStreak;
+    console.log("Streak: ", personagem.streak);
+    console.log("Bônus: ", bonusStreak);
+    console.log("XP total: ", xpTotal);
+
+    aplicarRecompensa(xpTotal, resultado.atributo);
     personagem.historico.push({
         acao: acao,
-        xp: resultado.xp
+        xp: xpTotal
     });
     atualizarMissoes("acao", resultado.nome);
 
