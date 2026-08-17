@@ -33,6 +33,17 @@ const OPCOES = {
     CONCLUIR_MISSAO: 8,
     SAIR: 9
 };
+
+const CONFIG = {
+    XP_POR_NIVEL: 100
+};
+
+const TITULOS = [
+    { nivel: 10, nome: "Rei Mago" },
+    { nivel: 5, nome: "Grande mago" },
+    { nivel: 2, nome: "Mago" },
+    { nivel: 1, nome: "Aprendiz" }
+];
 // ========================
 //   DADOS DO PERSONAGEM
 // ========================
@@ -130,23 +141,47 @@ function nomeDoAtributo(atributo){
 }
 
 function calcularNivel(xp) {
-    return Math.floor(xp / 100) + 1;
+    return Math.floor(xp / CONFIG.XP_POR_NIVEL) + 1;
+}
+
+function calcularTitulo(nivel){
+    for (let titulo of TITULOS){
+        if (nivel >= titulo.nivel) {
+            return titulo.nome;
+        }
+    }
+    
+    return TITULOS[TITULOS.length - 1].nome;
+}
+
+function verificarLevelUp(nivelAnterior, nivelAtual) {
+    if (nivelAtual > nivelAnterior) {
+        let novoTitulo = calcularTitulo(nivelAtual);
+
+        console.log("LEVEL UP!");
+        console.log("O Rei Mago alcançou o nível " + nivelAtual + "!");
+        console.log("Novo Título: " + novoTitulo);
+    }
 }
 
 function xpParaProximoNivel(nivel) {
-    return  100;
+    return  CONFIG.XP_POR_NIVEL;
 }
 
 function xpNoNivelAtual(xp) {
     let nivel = calcularNivel(xp);
-    let xpDoNivelAnterior = (nivel - 1) * 100;
+    let xpDoNivelAnterior = (nivel - 1) * CONFIG.XP_POR_NIVEL;
     
     return xp - xpDoNivelAnterior;
 }
 
 function barraDeXp(xpAtual, xpProximoNivel) {
-    let preenchido = Math.floor(
-        (xpAtual / xpProximoNivel) * 10
+    let preenchido = Math.max(
+        0,
+        Math.min(
+        10,
+        Math.floor((xpAtual / xpProximoNivel) * 10)
+        )
     );
     let vazio = 10 - preenchido;
 
@@ -289,7 +324,11 @@ function mostrarStatus () {
     console.log("\n========================");
     console.log("        REI MAGO       ");
     console.log("========================");
-    console.log("Nível: "+ calcularNivel(personagem.xp));
+
+    let nivelAtual = calcularNivel(personagem.xp);
+    let tituloAtual = calcularTitulo(nivelAtual);
+    console.log("Nível: " + nivelAtual);
+    console.log("Título: " + tituloAtual);
 
     let xpAtual = xpNoNivelAtual(personagem.xp);
     let xpProximoNivel = xpParaProximoNivel();
@@ -371,10 +410,7 @@ rl.question("Escolha uma ação (1-9): ", (resposta) => {
 
     let nivelAtual = calcularNivel(personagem.xp);
 
-    if (nivelAtual > nivelAnterior) {
-        console.log("LEVEL UP!");
-        console.log("O Rei Mago alcançou o nível " + nivelAtual + "!");
-    }
+    verificarLevelUp(nivelAnterior, nivelAtual);
 
     console.log("Ação: " + acao);
     console.log("Novo XP: " + personagem.xp);
